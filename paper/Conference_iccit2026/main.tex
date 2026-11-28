@@ -1,0 +1,429 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%Template version as of 6/27/2024
+\usepackage{array} % put this in the preamble
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{comment}
+\usepackage{algorithmic}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\makeatletter
+\def\@IEEEauthorblockAinterlinespace{2.5ex}
+% Three author blocks with a long third affiliation overflow the two-column
+% width at the default size; \small on the affiliation fits them on one row.
+\def\@IEEEauthorblockNstyle{\normalfont\normalsize}
+\def\@IEEEauthorblockAstyle{\normalfont\small}
+\makeatother
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+% Cleaner tables in two-column IEEE format
+\renewcommand{\arraystretch}{1.15}
+
+
+%%%%%for header%%%%%
+
+\makeatletter
+\let\old@ps@headings\ps@headings
+\let\old@ps@IEEEtitlepagestyle\ps@IEEEtitlepagestyle
+
+\def\confheader#1{%
+  % Store the header content
+  \def\confheader@content{#1}%
+  % Only set for first page (title page style)
+  \def\ps@IEEEtitlepagestyle{%
+    \old@ps@IEEEtitlepagestyle%
+    \def\@oddhead{\textcolor{gray}{\strut\confheader@content\hfill}}%
+    \def\@evenhead{\textcolor{gray}{\strut\confheader@content\hfill}}%
+  }%
+  % For other pages, use original headings
+  \def\ps@headings{\old@ps@headings}%
+ 
+}
+\makeatother
+
+% VERIFY against the official ICCIT 2026 call for papers before submitting.
+\confheader{%
+  \parbox{\textwidth}{%
+    2026 29th International Conference on Computer and Information Technology (ICCIT)\\
+    18-20 December 2026, Cox's Bazar, Bangladesh%
+  }%
+}
+
+%%%%%%%for footer%%%%%%%%%%%
+
+\usepackage[pscoord]{eso-pic}
+
+\newcommand{\placetextbox}[3]{%
+  \AddToShipoutPictureFG*{%
+    \ifnum\value{page}=1 % Only on first page
+      \put(\LenToUnit{#1\paperwidth},\LenToUnit{#2\paperheight}){%
+        \vtop{{\null}\makebox[0pt][l]{\textcolor{gray}{\small{#3}}}}%
+      }%
+    \fi
+  }%
+}
+
+% The ISBN is assigned per-edition; take it from the ICCIT 2026 author kit.
+\placetextbox{0.08}{0.06}{%
+  979-8-3195-0171-4/26/\$31.00 \textcopyright 2026 IEEE%
+}
+
+% Adjust header spacing
+\setlength{\headheight}{30pt}  % Increased for two lines
+\setlength{\headsep}{15pt}
+
+\begin{document}
+
+\title{Control Barrier Function Safety Filtering for\\
+Residual and End-to-End Reinforcement Learning\\
+in Crowd Navigation}
+
+\author{
+\IEEEauthorblockN{Dewan Ahnaf Tazwar}
+\IEEEauthorblockA{\textit{Dept. of Robotics and Mechatronics Eng.}\\
+\textit{Daffodil International University}\\
+Dhaka, Bangladesh\\
+tazahnf@gmail.com}
+\and
+\IEEEauthorblockN{Anik Biswas}
+\IEEEauthorblockA{\textit{Dept. of Electrical and Electronic Eng.}\\
+\textit{Bangladesh University of Engineering \& Tech.}\\
+Dhaka, Bangladesh\\
+anikbiswas730@gmail.com}
+\and
+\IEEEauthorblockN{Shohanur Rahman Sohan}
+\IEEEauthorblockA{\textit{Dept. of Computer Science and Eng.}\\
+\textit{Shahjalal University of Science \& Tech.}\\
+Sylhet, Bangladesh\\
+shohanur.rahman133883@gmail.com}
+}%
+
+\maketitle
+\vspace{-10mm}
+\begin{abstract}
+Mobile robots in crowds are commonly built by composing a learned policy with a classical controller, a safety filter, or both, yet these combinations are rarely compared under identical conditions. In this paper, six architectures are evaluated that differ in policy structure (residual or end-to-end reinforcement learning) and in the use of a control barrier function (CBF) safety filter. All share the same reward, training procedure and curriculum, with Optimal Reciprocal Collision Avoidance (ORCA) pedestrians that do not react to the robot, and all are tested on the same 120 unseen scenarios per difficulty level with three training seeds. The contribution of the filter is found to depend strongly on what it filters: it adds $43.0$ percentage points of success to the residual architecture but only $5.0$ points to the end-to-end policy, where its effect appears instead in the collision rate, which falls from $5.2\%$ to $0.2\%$. The residual bound, which caps how far the learned correction can shift the nominal command and is usually kept small to preserve stability, is found to dominate the residual design: raising it from $0.5$ to $1.2$~m/s lifts success at the hardest difficulty from $47.8\%$ to $98.9\%$ with nothing else changed. The bound should therefore be treated as a parameter of the combined system.
+\end{abstract}
+
+\begin{IEEEkeywords}
+crowd navigation, control barrier functions, safety filter, residual reinforcement learning, proximal policy optimization, social robot navigation
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Mobile robots are increasingly expected to share spaces such as hospitals, warehouses and airports with people who may not adjust their paths to accommodate the robot. A primary criterion is therefore to avoid contact with moving people, under a time budget, without relying on their cooperation.
+
+Recent work mostly uses two kinds of learned controllers. End-to-end policies map observations directly to velocity commands, learning the entire behavior from experience~\cite{chen2017decentralized, chen2019crowd, liu2021decentralized}. Residual policies instead learn a bounded correction that is added to a classical nominal controller, so the final command is a superposition of the two~\cite{silver2018residual, johannink2019residual, staessens2022adaptive}. The appeal is that the classical controller already performs reasonably, so learning needs less data, and a small correction keeps the closed loop close to the classical controller and its stability guarantees. For this reason the correction is usually bounded, and the bound is usually kept small.
+
+Separately, control barrier functions are now a standard way to make learned policies safer~\cite{ames2016control}. If the barrier condition is affine in the control input, a quadratic program (QP) finds the nearest safe command, so the filter changes the policy's output only when necessary. This has been used to keep deep control policies safe under perception uncertainty~\cite{hirshberg2020safety}, as a differentiable layer trained with the policy~\cite{xiao2023barriernet}, and during training so that the policy learns the constraint itself~\cite{yang2025cbf}.
+
+These two axes are usually studied separately, so it is unclear how much a safety filter contributes to a residual policy compared with an end-to-end one. The question matters because the bound and the filter act on the same command: the bound sets how far the proposal can stray from the nominal command, and therefore how much correction the filter has to supply. A bound chosen for stability alone may thus affect the filtered system in unintended ways.
+
+Both questions are addressed empirically here. Six architectures are evaluated under a common reward, training procedure, curriculum and evaluation protocol, spanning the $2\times2$ design formed by policy structure and filter presence together with two non-learning reference points, and the residual bound is swept while everything else is held fixed. The contributions are:
+\begin{itemize}
+  \item A controlled evaluation of CBF-QP safety filtering applied to both residual and end-to-end reinforcement learning (RL) policies, with the reward, training procedure and evaluation scenarios fixed across all architectures.
+  \item Evidence that the benefit of the safety filter is strongly architecture dependent, contributing $43.0$ percentage points of success to the residual architecture but $5.0$ points to the end-to-end one, where its effect is instead concentrated in the collision rate.
+  \item A sweep over the residual bound showing that this single parameter dominates the performance of the residual architecture, with hard-difficulty success rising from $47.8\%$ to $98.9\%$ as the bound is raised from $0.5$ to $1.2$~m/s, explained by the range of commands each bound allows the policy to propose.
+\end{itemize}
+
+
+%=============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Learning-Based Crowd Navigation}
+
+Crowd navigation has shifted from model-based planners to learned policies. Optimal Reciprocal Collision Avoidance (ORCA)~\cite{vandenberg2011reciprocal}, a standard baseline, computes collision-free velocities assuming shared avoidance responsibility, but can be conservative in dense crowds. CADRL~\cite{chen2017decentralized} learns a value function over the joint robot--pedestrian state, SARL~\cite{chen2019crowd} adds self-attention to handle arbitrary crowd sizes, and DS-RNN~\cite{liu2021decentralized} reasons over the crowd recurrently in space and time. A recent benchmark~\cite{alyassi2025social} finds that many learning-based methods outperform model-based planners in realistic coordination scenarios, with safety and robustness still open.
+
+\subsection{Control Barrier Functions as Safety Filters}
+
+A barrier condition affine in the control input can be enforced by a QP, which treats safety as a hard constraint and performance as a relaxed one~\cite{ames2016control}. The filter may also be applied during training so the policy internalizes the constraint~\cite{yang2025cbf}, made differentiable and trained jointly with the policy~\cite{xiao2023barriernet}, or replaced by a barrier-derived reward term~\cite{Zhang2025PerformancePrescribedOC}. In practice the arrangement is often hierarchical: a learned policy proposes behavior and an optimization-based controller enforces safety beneath it, as in autonomous driving~\cite{Chen2025CollisionAI} and on-ramp merging~\cite{Zhang2025ControlBF}. Closest to the present setting, Gravina et al.~\cite{Gravina2026CrowdNI} embed barrier constraints in a sensor-based model predictive controller for crowd navigation in multi-room environments. Throughout, the guarantee holds only while the QP remains feasible, which is not assured when constraints from several neighbors and actuator limits interact.
+
+\subsection{Residual Reinforcement Learning}
+
+Residual RL composes a learned correction with a conventional controller. It is used where contact and friction resist analytical modelling~\cite{johannink2019residual}, and improving an imperfect controller is far more data-efficient than learning from scratch~\cite{silver2018residual}. Because the residual is composed with a controller of known properties, it is conventionally bounded. Staessens et al.~\cite{staessens2022adaptive} constrain it explicitly and establish closed-loop stability by Lyapunov analysis, so the bound is what preserves the inherited guarantee. The bound is therefore chosen small, on grounds concerning the nominal controller rather than any downstream filter. A different composition treats the classical planner as a decaying prior that vanishes at convergence~\cite{Xu2026ResearchOM}; a bounded residual is the opposite, with the nominal controller permanent and the learned part constrained.
+
+Combining residual learning with a safety filter is not new. Sun et al.~\cite{sun2026safety} compose a nominal controller, a structured residual policy and an online safety filter for spacecraft formation control, keeping the filter feasible with a backup sequence. What has not been examined is how the bound and the filter interact when both act on the same command: the bound is set for stability, yet it also fixes how far the filter's input may deviate from the nominal command, and hence how much correction the filter must supply.
+
+%=============================================================================
+\section{Control Architecture}
+\label{sec:method}
+
+\subsection{Problem Setup}
+\label{sec:method-setup}
+
+A holonomic robot at position $\mathbf{p}$ with radius $r_r = 0.3$~m navigates to a fixed goal $\mathbf{g}$ through $N$ pedestrians with positions $\mathbf{p}_i$, velocities $\mathbf{v}_i$ and radii $r_i \in [0.3, 0.4]$~m in an unbounded plane, simulated at $\Delta t = 0.25$~s with a $25$~s limit ($100$ steps). Pedestrians follow ORCA~\cite{vandenberg2011reciprocal} with a $5.0$~s time horizon and $10.0$~m neighbour distance, and the robot is \emph{invisible} to them: they plan around one another but not around it. This removes the reciprocity assumption implicit in such schemes and forces the robot to resolve every encounter unilaterally.
+
+Scenarios follow the circle-crossing convention: pedestrians spawn on a circle of radius $R_c$ with positional noise and are assigned antipodal goals, so trajectories concentrate near the center. The robot starts at $(0,-R_c)$ with its goal at $(0,R_c)$. Episodes end on \emph{success} (within $0.3$~m of the goal), \emph{collision} (non-positive surface separation at any time during a step, checked along the swept relative path), or \emph{timeout}.
+
+\subsection{Observation and Action Spaces}
+\label{sec:method-obs}
+
+Observations are expressed in a robot-centric frame rotated so that the goal lies along $+x$, which makes them invariant to global rotation of the scene. They comprise a $5$-dimensional robot block (goal distance, preferred speed, radius and velocity) and a $7$-dimensional block per pedestrian (relative position and velocity, radius, center distance and surface separation), sorted by distance and padded to $M = 8$ pedestrian slots so that one policy spans all difficulties. Positions are normalized by $6.0$~m and velocities by $1.5$~m/s.
+
+Actions are interpreted in the same goal-aligned frame and mapped back to world coordinates; expressing the two in different frames would make the observation-to-action mapping ill-posed, since scenes differing only by a rotation yield identical observations. All commands are finally clipped to $v_{\max} = 1.2$~m/s, roughly average human walking pace.
+
+\subsection{Nominal Controller (L1)}
+\label{sec:method-nominal}
+
+The nominal controller seeks the goal with no awareness of the crowd:
+\begin{equation}
+  \mathbf{u}_{\mathrm{nom}}
+  = v_{\max}\,
+    \min\!\left(1,\ \frac{\|\mathbf{g}-\mathbf{p}\|}{r_{s}}\right)
+    \frac{\mathbf{g}-\mathbf{p}}{\|\mathbf{g}-\mathbf{p}\|},
+  \label{eq:nominal}
+\end{equation}
+with slow-down radius $r_s = 0.6$~m. It is optimal in free space and drives straight into pedestrians that obstruct the direct path, serving both as a reference method and as the base for the residual architectures.
+
+\subsection{Residual Policy}
+\label{sec:method-residual}
+
+Given the raw policy output $\mathbf{a} \in [-1,1]^2$ in the goal-aligned frame and the rotation $\mathbf{Q}(\mathbf{p},\mathbf{g})$ from that frame to world coordinates,
+\begin{align}
+  \Delta\mathbf{u} &= \mathbf{Q}(\mathbf{p},\mathbf{g})\,\bigl(r\,\mathbf{a}\bigr),
+  \qquad r\,\mathbf{a} \in [-r,\,r]^{2}, \label{eq:residual}\\
+  \mathbf{u}_{\mathrm{in}} &= \mathbf{u}_{\mathrm{nom}} + \Delta\mathbf{u}.
+  \label{eq:fuse}
+\end{align}
+The \emph{residual bound} $r$ is the parameter studied in Section~\ref{sec:res-authority}. It is conventionally small so that the closed loop stays within a tube around the nominal controller; the default is $r = 0.5$~m/s, giving a maximum residual magnitude of $r\sqrt{2} \approx 0.71$~m/s against an actuator limit of $1.2$~m/s. For end-to-end architectures the policy output is the complete command, $\mathbf{u}_{\mathrm{in}} = \mathbf{Q}(\mathbf{p},\mathbf{g})\,(v_{\max}\mathbf{a})$.
+
+The bound fixes which commands the residual policy can propose. Away from the goal ($\|\mathbf{g}-\mathbf{p}\| \ge r_s$), $\mathbf{u}_{\mathrm{nom}}$ has forward component $v_{\max}$ and no lateral component in the goal-aligned frame, so the forward component of $\mathbf{u}_{\mathrm{in}}$ lies in $[v_{\max}-r,\,v_{\max}+r]$ and the lateral component in $[-r,\,r]$. The slowest forward speed the policy can propose is therefore $0.7$, $0.45$, $0.2$ and $0$~m/s at $r = 0.5$, $0.75$, $1.0$ and $1.2$~m/s. Only at $r \ge v_{\max}$ can the policy propose stopping, and no bound studied here lets it propose moving backwards, whereas an end-to-end policy can command any velocity with $\|\mathbf{u}\| \le v_{\max}$.
+
+\subsection{CBF-QP Safety Filter}
+\label{sec:method-cbf}
+
+The filter returns the closest command to $\mathbf{u}_{\mathrm{in}}$ that satisfies a forward-invariance condition for every nearby pedestrian. For pedestrian $i$ the squared-distance barrier
+\begin{equation}
+  h_{i}(\mathbf{x}) = \|\mathbf{p}-\mathbf{p}_{i}\|^{2} - d_{i}^{2},
+  \qquad d_{i} = r_{r} + r_{i} + \delta,
+  \label{eq:barrier}
+\end{equation}
+is used, with safety margin $\delta = 0.1$~m~\cite{ames2016control}. Requiring $\dot{h}_{i} \ge -\alpha h_{i}$ under single-integrator dynamics, with barrier rate $\alpha = 1.0$, gives a constraint affine in the commanded velocity,
+\begin{equation}
+  \underbrace{2(\mathbf{p}-\mathbf{p}_{i})^{\!\top}}_{\mathbf{n}_{i}^{\top}}
+  \mathbf{u}
+  \;\ge\;
+  \underbrace{2(\mathbf{p}-\mathbf{p}_{i})^{\!\top}\mathbf{v}_{i}
+              - \alpha\,h_{i}}_{b_{i}},
+  \label{eq:cbfconstraint}
+\end{equation}
+so the filtered command solves
+\begin{equation}
+  \begin{aligned}
+    \mathbf{u}_{\mathrm{safe}} = \arg\min_{\mathbf{u}\in\mathbb{R}^{2}}
+      \quad & \tfrac{1}{2}\|\mathbf{u}-\mathbf{u}_{\mathrm{in}}\|^{2} \\
+    \text{s.t.}\quad & \mathbf{n}_{i}^{\top}\mathbf{u} \ge b_{i},
+\; i \in \mathcal{N},\;\; \|\mathbf{u}\| \le v_{\max},
+  \end{aligned}
+  \label{eq:qp}
+\end{equation}
+where $\mathcal{N}$ is the set of pedestrians within $8.0$~m of the robot. This is the Euclidean projection of $\mathbf{u}_{\mathrm{in}}$ onto the intersection of $|\mathcal{N}|$ half-planes and a disc in $\mathbb{R}^{2}$; because the decision variable is two-dimensional, the projection admits a closed-form active-set solution, which is used in place of a conic solver. When the intersection is empty, the QP is \emph{infeasible}: no command satisfies every barrier constraint within the speed limit. The constraints are then relaxed with a quadratically penalised slack (penalty $10^{4}$) and the result is clipped to $v_{\max}$. No guarantee holds on such steps; their fraction, the \emph{slack rate}, is reported in Section~\ref{sec:results}.
+
+The forward-invariance guarantee of~\cite{ames2016control} requires four conditions: (i)~the robot follows the commanded velocity exactly; (ii)~pedestrian positions and velocities are known exactly; (iii)~each pedestrian's velocity is constant while a command is applied; and (iv)~the QP is feasible. In the simulator, (i) and (ii) hold by construction: the robot moves as $\mathbf{p} \leftarrow \mathbf{p} + \mathbf{u}\,\Delta t$, and the filter receives the true pedestrian states. Condition (iii) does not hold exactly, because the filter uses each pedestrian's velocity from the previous step while ORCA updates it during the step, and the continuous-time condition is enforced only once every $\Delta t = 0.25$~s. Condition (iv) does not always hold. Collisions under the filter are therefore possible and are reported as such.
+
+\subsection{Architectures and Reward}
+\label{sec:method-arch}
+
+The six architectures span the $2\times2$ design formed by policy structure and filter presence, with two non-learning reference points: the nominal controller alone (\texttt{L1}) and with the filter (\texttt{L1\_CBF}); a residual policy on top of it without and with the filter (\texttt{L1\_RL}, \texttt{L1\_RL\_CBF}); and an end-to-end policy without and with the filter (\texttt{L2}, \texttt{L2\_CBF}).
+
+All learned architectures share one network, PPO configuration, curriculum and reward, so differences between them are attributable to architecture rather than objective. Per step,
+\begin{equation}
+  \begin{aligned}
+    R_t = \;& w_{g}\,\mathbb{I}[\text{goal}] + w_{c}\,\mathbb{I}[\text{collision}]
+          + w_{p}\bigl(\gamma\Phi' - \Phi\bigr) \\
+          & - w_{s}\!\sum_{i}\bigl(\rho - d_{i}^{+}\bigr)^{2}
+            - w_{\tau}\!\sum_{i}\!\left(\tfrac{1}{\tau_{i}+\epsilon}
+              - \tfrac{1}{\tau_{\min}+\epsilon}\right) \\
+          & - w_{j}\,\|\mathbf{u}_{t}-\mathbf{u}_{t-1}\|^{2}
+            - w_{d}\,\mathbb{I}[\text{dwelling}],
+  \end{aligned}
+  \label{eq:reward}
+\end{equation}
+where $\mathbb{I}[\cdot]$ is the indicator function, $\Phi = -\|\mathbf{g}-\mathbf{p}\|$ is the progress potential and $\Phi'$ its value after the step, $\gamma$ is the PPO discount factor (Table~\ref{tab:hyper}), $d_{i}^{+}$ is the surface separation to pedestrian $i$ clipped at zero, $\rho$ is the personal-space radius, $\tau_{i}$ is the time to collision (TTC) under current velocities with softening $\epsilon$, and $\mathbf{u}_{t}$ is the executed command. The personal-space and TTC terms are active only for $d_{i}^{+} < \rho$ and $\tau_{i} < \tau_{\min}$. The robot is \emph{dwelling} when, over the preceding $4$~s, its net displacement is below $0.15$~m and its mean speed below $0.08$~m/s. Weights are given in Table~\ref{tab:hyper}. Progress shaping supplies a dense signal that terminal rewards alone do not; the personal-space and TTC terms give anticipatory information about pedestrians; and the smoothness term penalises oscillation, which otherwise accumulates shaping reward without net displacement.
+
+%=============================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Difficulty Levels and Curriculum}
+
+Three difficulty presets are used. Easy, medium and hard scenarios have $N = 3$, $5$ and $8$ pedestrians, spawn radius $R_c = 4.0$, $4.0$ and $4.5$~m, spawn positional noise of $0.3$, $0.5$ and $0.7$~m, and pedestrian preferred speeds $v_{\mathrm{pref}}$ drawn from $[0.6, 0.9]$, $[0.8, 1.2]$ and $[1.0, 1.6]$~m/s. At the hard setting the fastest pedestrians exceed the robot's actuator limit ($1.2$~m/s), so encounters cannot be resolved by speed alone.
+
+Training follows a three-stage curriculum occupying $30\%$, $30\%$ and $40\%$ of the step budget. Stage~1 samples easy scenarios only; stage~2 samples easy and medium with equal probability; stage~3 samples easy, medium and hard with probabilities $0.2$, $0.3$ and $0.5$. 
+
+\subsection{Training}
+
+All policies are trained with Proximal Policy Optimization (PPO)~\cite{schulman2017proximal} with generalised advantage estimation (GAE). Hyperparameters are identical across architectures and are listed in Table~\ref{tab:hyper}. Each architecture is trained with three seeds. Model selection uses a held-out evaluation set disjoint from both the training and test seeds, scored on the curriculum's final difficulty mixture; the checkpoint maximising this score, restricted to checkpoints from the final curriculum stage, is retained.
+
+\begin{table}[t]
+\caption{Reward weights and PPO hyperparameters.}
+\label{tab:hyper}
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\multicolumn{2}{c}{\textbf{Reward}} & \multicolumn{2}{c}{\textbf{PPO}} \\
+\cmidrule(r){1-2}\cmidrule(l){3-4}
+Goal $w_{g}$              & $1.0$    & Learning rate    & $3\times10^{-4}$ \\
+Collision $w_{c}$         & $-0.25$  & Discount $\gamma$& $0.99$ \\
+Progress $w_{p}$          & $0.15$   & GAE $\lambda$    & $0.95$ \\
+Personal space $w_{s}$    & $0.20$   & Clip range       & $0.2$ \\
+TTC $w_{\tau}$            & $0.02$   & Entropy coef.    & $0.005$ \\
+Smoothness $w_{j}$        & $0.02$   & Rollout          & $8\times512$ \\
+Dwelling $w_{d}$          & $0.01$   & Batch size       & $512$ \\
+Space radius $\rho$       & $0.5$~m  & Epochs           & $10$ \\
+TTC threshold $\tau_{\min}$ & $3.0$~s& Network          & $256\times256$ \\
+TTC softening $\epsilon$  & $0.2$~s  & Total steps      & $1.5\times10^{6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Protocol}
+
+Each of the three training seeds is evaluated on the same $120$ held-out scenarios per difficulty, from a seed range disjoint from training, giving $360$ episodes per architecture and difficulty. The non-learning references (\texttt{L1}, \texttt{L1\_CBF}) are deterministic and are evaluated once per scenario. Policies act deterministically at evaluation time.
+
+The reported metrics are success, collision and timeout rates; minimum surface clearance; safety violation rate (fraction of steps with contact); navigation time and path-length ratio over successful episodes; mean squared jerk; and, for filtered architectures, the slack rate and the filter's interventions. Interventions are split into \emph{safety corrections}, steps on which a barrier constraint changed the command by more than $10^{-3}$~m/s, and \emph{speed trims}, steps on which the command only exceeded $v_{\max}$ and was scaled back without changing direction; only safety corrections are counted as interventions. Architectures are compared against \texttt{L1} with paired tests over the shared scenario set, with Holm--Bonferroni correction across the reported metrics. Seed-level variability is reported separately: per-seed success, $95\%$ Student-$t$ intervals across the three seeds, Welch intervals for differences between architectures, and Cohen's $h$ as the effect size.
+
+\subsection{Baselines}
+
+Besides \texttt{L1} and \texttt{L1\_CBF}, ORCA applied to the robot itself serves as a classical reference, under the same invisibility assumption: the robot plans reciprocally while pedestrians do not reciprocate.
+
+%=============================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Architecture Comparison}
+\label{sec:res-arch}
+
+Table~\ref{tab:bydiff} reports success and collision rates by difficulty. Every architecture improves over the nominal controller \texttt{L1} ($p < 0.0001$, Holm--Bonferroni corrected), by $+10.1$ percentage points of overall success for \texttt{L1\_RL} up to $+78.4$ for \texttt{L2\_CBF}.
+
+\begin{table}[t]
+\caption{Success rate by difficulty, with collision rate in parentheses (mean over 3 seeds $\times$ 120 scenarios; \texttt{L1} and \texttt{L1\_CBF} are deterministic).}
+\label{tab:bydiff}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Architecture} & \textbf{Easy} & \textbf{Medium} & \textbf{Hard} \\
+\midrule
+\texttt{L1}          & $0.458$ $(0.542)$ & $0.133$ $(0.867)$ & $0.050$ $(0.950)$ \\
+\texttt{L1\_RL}      & $0.683$ $(0.317)$ & $0.206$ $(0.794)$ & $0.056$ $(0.944)$ \\
+\texttt{L1\_CBF}     & $0.850$ $(0.150)$ & $0.408$ $(0.592)$ & $0.208$ $(0.775)$ \\
+\texttt{L1\_RL\_CBF} & $0.983$ $(0.017)$ & $0.775$ $(0.225)$ & $0.478$ $(0.497)$ \\
+\texttt{L2}          & $0.967$ $(0.033)$ & $0.975$ $(0.028)$ & $0.903$ $(0.094)$ \\
+\texttt{L2\_CBF}     & $\mathbf{1.000}$ $(\mathbf{0.000})$ & $\mathbf{0.994}$ $(\mathbf{0.006})$ & $\mathbf{1.000}$ $(\mathbf{0.000})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Architectures built on the nominal controller lose most of their performance between easy and hard, with \texttt{L1\_RL\_CBF} falling from $0.983$ to $0.478$, whereas \texttt{L2} retains $0.903$ and \texttt{L2\_CBF} $1.000$. Fig.~\ref{fig:trajectories} shows the difference on a single scenario: \texttt{L1\_RL} drives up the middle of the crowd and collides, reflecting the nominal controller's goal-directed bias, while \texttt{L2} arcs wide and the filtered architectures thread through.
+
+\begin{figure*}[t]
+\centering
+\subfloat[\texttt{L1\_CBF}]{\includegraphics[width=0.193\textwidth]{images/traj_L1_CBF.png}\label{fig:traj-a}}\hfill
+\subfloat[\texttt{L1\_RL}]{\includegraphics[width=0.193\textwidth]{images/traj_L1_RL.png}\label{fig:traj-b}}\hfill
+\subfloat[\texttt{L1\_RL\_CBF}]{\includegraphics[width=0.193\textwidth]{images/traj_L1_RL_CBF.png}\label{fig:traj-c}}\hfill
+\subfloat[\texttt{L2}]{\includegraphics[width=0.193\textwidth]{images/traj_L2.png}\label{fig:traj-d}}\hfill
+\subfloat[\texttt{L2\_CBF}]{\includegraphics[width=0.193\textwidth]{images/traj_L2_CBF.png}\label{fig:traj-e}}
+\caption{Trajectories of five architectures on one medium-difficulty scenario (same seed, same crowd). Robot path in red, pedestrians in grey, goal dashed.}
+\label{fig:trajectories}
+\end{figure*}
+
+\subsection{Contribution of the Safety Filter}
+\label{sec:res-filter}
+
+Within each policy structure, the filter raises overall success from $0.315$ to $0.745$ ($+43.0$ percentage points) for the residual architecture and from $0.948$ to $0.998$ ($+5.0$) for the end-to-end one.
+
+The two effects differ in kind as well as size. On the end-to-end policy the filter refines competent behaviour: collisions fall from $0.052$ to $0.002$, safety violations from $0.005$ to $0.000$, and mean minimum clearance rises from $0.548$~m to $0.642$~m. On the residual policy it supplies avoidance the policy cannot produce, raising success from $0.315$ to $0.745$ but leaving collisions at $0.246$. The bound explains why (Section~\ref{sec:method-residual}): at $r = 0.5$~m/s the residual cannot propose a forward speed below $0.7$~m/s, so any slowing down near pedestrians must come from the filter. The filter's workload reflects this. Safety corrections occur on $0.516$ of steps for both \texttt{L1\_CBF} and \texttt{L1\_RL\_CBF} but on $0.287$ for \texttt{L2\_CBF}, and the mean size of a correction falls from $0.798$ to $0.608$ to $0.377$~m/s. The better the policy, the less often and the less the filter has to correct it. (\texttt{L2\_CBF}'s commands are additionally trimmed to $v_{\max}$ on $0.603$ of steps; these trims do not change direction and are not counted as interventions.)
+
+\begin{table}[t]
+\caption{Success per training seed, with mean and $95\%$ Student-$t$ interval across seeds. Top: overall success. Bottom: \texttt{L1\_RL\_CBF} at hard difficulty for each residual bound $r$ [m/s].}
+\label{tab:seeds}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Architecture} & \textbf{Seed 0} & \textbf{Seed 1} & \textbf{Seed 2} & \textbf{Mean $\pm$ CI} \\
+\midrule
+\texttt{L1\_RL}      & $0.319$ & $0.297$ & $0.328$ & $0.315 \pm 0.039$ \\
+\texttt{L1\_RL\_CBF} & $0.756$ & $0.775$ & $0.706$ & $0.745 \pm 0.089$ \\
+\texttt{L2}          & $0.992$ & $0.947$ & $0.906$ & $0.948 \pm 0.107$ \\
+\texttt{L2\_CBF}     & $0.997$ & $0.997$ & $1.000$ & $0.998 \pm 0.004$ \\
+\midrule
+$r = 0.50$ & $0.458$ & $0.517$ & $0.458$ & $0.478 \pm 0.084$ \\
+$r = 0.75$ & $0.808$ & $0.917$ & $0.950$ & $0.892 \pm 0.184$ \\
+$r = 1.00$ & $0.967$ & $0.967$ & $0.783$ & $0.906 \pm 0.263$ \\
+$r = 1.20$ & $0.983$ & $0.992$ & $0.992$ & $0.989 \pm 0.012$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across training seeds (Table~\ref{tab:seeds}), the filter adds $+0.43$ $[+0.36, +0.51]$ to the residual architecture (Welch $95\%$ interval; Cohen's $h = 0.89$), and the worst filtered seed ($0.706$) is far above the best unfiltered one ($0.328$). For the end-to-end architecture every filtered seed ($0.997$--$1.000$) exceeds every unfiltered one ($0.906$--$0.992$), but with three seeds the interval, $+0.05$ $[-0.06, +0.16]$ ($h = 0.37$), includes zero, as does the interval for the collision rate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{images/fig_residual_sweep.png}
+\caption{Effect of the residual bound $r$ on \texttt{L1\_RL\_CBF}. Top: success rate at each difficulty, with the three training seeds at hard difficulty as open circles. Bottom: realised mean residual magnitude at hard difficulty against its maximum $r\sqrt{2}$, showing that the bound remains active at every setting.}
+\label{fig:sweep}
+\end{figure}
+
+\subsection{Effect of the Residual Bound}
+\label{sec:res-authority}
+
+At $r = 0.5$~m/s the realised mean residual magnitude at hard difficulty is $0.506$~m/s, $72\%$ of its maximum $r\sqrt{2} \approx 0.707$, so the bound is active, and it stays active at every setting (Fig.~\ref{fig:sweep}; Table~\ref{tab:sweep}).
+
+\begin{table}[t]
+\caption{Residual bound sweep for \texttt{L1\_RL\_CBF} at hard difficulty. Clear.: mean minimum clearance; Safety corr.: fraction of steps with a safety correction; Slack: fraction of steps on which the QP was infeasible.}
+\label{tab:sweep}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$r$ [m/s] & \textbf{Success} & \textbf{Collision} & \textbf{Clear.} [m] & \textbf{Safety corr.} & \textbf{Slack} \\
+\midrule
+$0.50$ & $0.478$ & $0.497$ & $0.062$ & $0.656$ & $0.110$ \\
+$0.75$ & $0.892$ & $0.103$ & $0.273$ & $0.516$ & $0.019$ \\
+$1.00$ & $0.906$ & $0.086$ & $0.357$ & $0.528$ & $0.015$ \\
+$1.20$ & $\mathbf{0.989}$ & $\mathbf{0.011}$ & $\mathbf{0.519}$ & $0.456$ & $\mathbf{0.001}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Raising the bound lifts hard-difficulty success from $0.478$ to $0.892$, $0.906$ and $0.989$ at $r = 0.75$, $1.0$ and $1.2$~m/s and cuts collisions from $0.497$ to $0.011$, with nothing else changed. Most of the gain occurs between $0.5$ and $0.75$, where the slowest proposable forward speed drops from $0.7$ to $0.45$~m/s: every seed at $0.75$ ($\ge 0.808$) outperforms every seed at $0.5$ ($\le 0.517$), a difference of $+0.41$ $[+0.26, +0.57]$ at the seed level ($h = 0.94$). Above $0.75$ the gain is smaller and less certain. One seed at $r = 1.0$ reaches only $0.783$ against $0.967$ for the other two, and in paired tests over the shared scenarios both $r = 0.75$ and $r = 1.0$ remain below $r = 1.2$ ($-0.097$ $[-0.133, -0.061]$ and $-0.083$ $[-0.114, -0.053]$).
+
+Larger bounds did not trade safety for success. Collisions fall and clearance rises ($0.062$ to $0.519$~m) at every setting, safety corrections fall from $0.656$ to $0.456$ of steps, and the slack rate falls from $0.110$ to $0.001$, so the filter's guarantee applies on almost every step. The costs lie elsewhere. Stability arguments that rely on a small bound~\cite{staessens2022adaptive} no longer apply. At $r = 1.2$~m/s the residual can propose any forward-facing velocity, including a stop, and the residual architecture approaches the end-to-end one, which can additionally move backwards: at hard difficulty they reach $0.989$ and $1.000$. The largest change, however, occurs at $r = 0.75$, where the residual still cannot stop.
+
+\subsection{Efficiency and Baselines}
+\label{sec:res-efficiency}
+
+Over successful episodes, \texttt{L2} and \texttt{L2\_CBF} have similar navigation times ($10.64$ and $10.67$~s) against $11.16$~s for \texttt{L1\_RL\_CBF}, and \texttt{L2\_CBF} has the lowest mean squared jerk ($10.62$), about half that of \texttt{L1\_RL\_CBF} ($20.96$). Their longer paths (path ratio $1.45$--$1.50$) reflect detours, since clearance rises with path ratio across methods.
+
+ORCA applied to the robot, with exact pedestrian states, succeeds on $35.0\%$ of scenarios ($10.0\%$ at hard), and on $26.4\%$ and $17.2\%$ with Gaussian noise of $\sigma = 0.15$ and $0.30$~m/s on its command, so reciprocal avoidance alone does not solve the task.
+
+%=============================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+Six architectures spanning policy structure and the presence of a CBF safety filter were compared under a fixed reward, training procedure and scenario set. Three findings emerge. First, the contribution of the safety filter depends strongly on the policy it filters: it adds $43.0$ percentage points of success to the residual architecture, consistently across seeds, but only $5.0$ to the end-to-end one, where its effect appears instead in the collision rate, which falls from $5.2\%$ to $0.2\%$. Second, the filter corrects a better policy less often and by less: safety corrections fall from $0.516$ of steps for the nominal controller to $0.287$ for the end-to-end policy, and their mean size from $0.798$ to $0.377$~m/s, which suggests that a large filter contribution indicates a deficient policy rather than an effective filter. Third, the residual bound dominates the residual architecture's performance: hard-difficulty success rises from $47.8\%$ to $98.9\%$ as the bound is raised from $0.5$ to $1.2$~m/s, with most of the gain by $0.75$~m/s, while collisions and the slack rate fall. The residual bound therefore cannot be chosen from the nominal controller alone: in a filtered system it also fixes which commands the policy can propose and how much correction the filter must supply.
+
+The study has six limitations. (1)~The environment is custom and harder than usual, since pedestrians cannot see the robot and at hard difficulty are faster than it, so absolute success rates are not comparable with published figures. (2)~ORCA pedestrians do not cooperate with the robot but move smoothly; sudden direction changes, pedestrians who react to the robot and real crowd data were not tested. (3)~Only classical baselines were run; learned methods (CADRL, SARL, DS-RNN) and filter-in-training methods~\cite{xiao2023barriernet, yang2025cbf} were not evaluated on the same scenarios. (4)~All results are in simulation with exact pedestrian states, without hardware or hardware-in-the-loop experiments. The QP solves in $0.818$~ms on average ($95$th percentile $4.549$~ms) against a $250$~ms control period, so the obstacles to deployment are perception noise, robot dynamics and real pedestrian behaviour rather than computation. (5)~Three seeds do not resolve the end-to-end filter effect. (6)~The strongest configurations reach $100\%$ and $98.9\%$ at hard difficulty, where the benchmark no longer discriminates.
+
+Each points to future work. The bound's effect is explained here only through the commands each bound admits; how it shapes the states the closed loop visits remains open.
+
+\bibliographystyle{ieeetr}
+\bibliography{biblio}
+
+\end{document}
