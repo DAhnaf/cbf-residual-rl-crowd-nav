@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this code, please cite the paper below."
+message: "If you use this code, please cite the paper below. It is accepted at ICCIT 2026 and not yet published; the DOI will be added once it appears in IEEE Xplore."
 title: "Residual RL with a CBF Safety Filter for Crowd Navigation"
 authors:
   - family-names: Tazwar
@@ -26,3 +26,4 @@ preferred-citation:
     city: "Cox's Bazar"
     country: BD
   year: 2026
+  status: in-press

@@ -4,7 +4,7 @@ Code, experiments and results for
 
 > D. A. Tazwar, A. Biswas, S. R. Sohan, "Control Barrier Function Safety Filtering for Residual and
 > End-to-End Reinforcement Learning in Crowd Navigation," *29th International Conference on Computer
-> and Information Technology (ICCIT)*, Cox's Bazar, Bangladesh, 2026.
+> and Information Technology (ICCIT)*, Cox's Bazar, Bangladesh, Dec. 2026. Accepted, to appear.
 
 and its journal extension (in progress).
 
@@ -118,7 +118,9 @@ in this repository because of their size.
 
 ## Citation
 
-If you use this code, please cite the paper (see `CITATION.cff`):
+If you use this code, please cite the paper (see `CITATION.cff`). The paper has been accepted at
+ICCIT 2026 and is not yet published; this entry will be updated with the DOI and pages once it
+appears in IEEE Xplore.
 
 ```bibtex
 @inproceedings{tazwar2026cbf,
@@ -127,14 +129,15 @@ If you use this code, please cite the paper (see `CITATION.cff`):
                Reinforcement Learning in Crowd Navigation},
   booktitle = {29th International Conference on Computer and Information Technology (ICCIT)},
   address   = {Cox's Bazar, Bangladesh},
-  year      = {2026}
+  year      = {2026},
+  note      = {Accepted, to appear}
 }
 ```
 
 ## Related work from the same codebase
 
 A. Biswas, D. A. Tazwar, M. Wahiduzzaman, "An Ablation Study of Reward Shaping Components in Deep
-Reinforcement Learning for Socially Aware Robot Navigation," ICCIT 2026.
+Reinforcement Learning for Socially Aware Robot Navigation," ICCIT 2026 (accepted, to appear).
 
 ## License
 
