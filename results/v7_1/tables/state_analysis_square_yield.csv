@@ -1,0 +1,5 @@
+label,proposal_floor,fwd_in_min,fwd_in_mean,frac_prop_below_0p2,frac_at_floor,fwd_safe_mean
+sq L1 r=0.50,0.7,0.7,1.501,0.0,0.012,0.579
+sq L1 r=1.20,0.0,-0.0,1.884,0.012,0.007,0.561
+sq O1 r=0.50,0.381,-1.645,0.848,0.215,0.049,0.53
+sq O1 r=1.20,-0.356,-2.132,1.385,0.143,0.006,0.558

@@ -1,0 +1,161 @@
+{
+  "env": {
+    "difficulty": "medium",
+    "n_humans": 5,
+    "circle_radius": 4.0,
+    "position_noise": 0.5,
+    "robot_radius": 0.3,
+    "human_radius_range": [
+      0.3,
+      0.4
+    ],
+    "v_max": 1.2,
+    "human_v_pref_range": [
+      0.8,
+      1.2
+    ],
+    "robot_visible": false,
+    "scenario": "circle",
+    "max_spawn_redraws": 200,
+    "time_step": 0.25,
+    "time_limit": 25.0,
+    "orca_time_horizon": 5.0,
+    "orca_neighbour_dist": 10.0,
+    "human_goal_tolerance": 0.3,
+    "goal_tolerance": 0.3,
+    "w_goal": 1.0,
+    "w_progress": 0.15,
+    "w_space": 0.2,
+    "w_ttc": 0.02,
+    "w_smooth": 0.02,
+    "w_time": 0.0,
+    "r_comfort": 0.5,
+    "ttc_threshold": 3.0,
+    "ttc_epsilon": 0.2,
+    "r_collision": -0.25,
+    "w_dwell": 0.01,
+    "gamma": 0.99,
+    "pos_scale": 6.0,
+    "vel_scale": 1.5,
+    "include_nominal_action": true,
+    "max_humans": 8,
+    "deadlock_window_s": 4.0,
+    "deadlock_disp_thresh": 0.15,
+    "deadlock_speed_thresh": 0.08,
+    "safety_violation_margin": 0.0,
+    "record_trajectory": false
+  },
+  "nominal": {
+    "v_max": 1.2,
+    "slow_radius": 0.6,
+    "goal_tolerance": 0.3,
+    "min_speed_frac": 0.05,
+    "kind": "goal",
+    "orca_responsibility": 0.5,
+    "orca_time_horizon": 5.0,
+    "orca_neighbour_dist": 10.0,
+    "orca_max_neighbours": 10,
+    "time_step": 0.25
+  },
+  "orca_nominal": {
+    "v_max": 1.2,
+    "slow_radius": 0.6,
+    "goal_tolerance": 0.3,
+    "min_speed_frac": 0.05,
+    "kind": "orca",
+    "orca_responsibility": 0.5,
+    "orca_time_horizon": 5.0,
+    "orca_neighbour_dist": 10.0,
+    "orca_max_neighbours": 10,
+    "time_step": 0.25
+  },
+  "cbf": {
+    "gamma": 1.0,
+    "safety_margin": 0.1,
+    "v_max": 1.2,
+    "solver": "auto",
+    "solver_tol": 1e-06,
+    "intervention_epsilon": 0.001,
+    "slack_enabled": true,
+    "slack_penalty": 10000.0,
+    "neighbour_dist": 8.0,
+    "max_constraints": 0,
+    "backend": "fast",
+    "time_solves": true
+  },
+  "rl": {
+    "algorithm": "PPO",
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "batch_size": 512,
+    "n_steps_per_env": 512,
+    "n_epochs": 10,
+    "ent_coef": 0.005,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "net_arch": [
+      256,
+      256
+    ],
+    "residual_limit": 0.5,
+    "cbf_intervention_penalty": 0.0,
+    "residual_magnitude_penalty": 0.0,
+    "l2_personal_space_penalty": 0.0,
+    "l2_ttc_penalty": 0.0,
+    "residual_limit_axes": null,
+    "seed": 0
+  },
+  "training": {
+    "total_runtime_budget_hours": 12.0,
+    "safety_margin_hours": 3.5,
+    "allocate_run_shares": false,
+    "allow_timestep_reduction": false,
+    "ppo_total_timesteps": 1500000,
+    "n_envs": 8,
+    "train_seeds": [
+      0,
+      1,
+      2
+    ],
+    "train_difficulty": [
+      "easy",
+      "medium",
+      "hard"
+    ],
+    "curriculum_stage_fractions": [
+      0.3,
+      0.3,
+      0.4
+    ],
+    "curriculum_stage_weights": [
+      [
+        1.0
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.2,
+        0.3,
+        0.5
+      ]
+    ],
+    "checkpoint_every_steps": 100000,
+    "quick_test": false
+  },
+  "eval": {
+    "n_eval_seeds": 120,
+    "test_seed_base": 10000000,
+    "difficulty_levels": [
+      "easy",
+      "medium",
+      "hard"
+    ],
+    "confidence_level": 0.95,
+    "reference_method": "L1"
+  },
+  "global_seed": 0
+}

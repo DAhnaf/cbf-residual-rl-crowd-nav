@@ -1,0 +1,217 @@
+
+==============================================================================
+R0  Replication check against the notebook's evaluation
+==============================================================================
+    1440/1440 episodes identical (outcome and length).
+    Below 100% means the replay is not the evaluated policy: stop and investigate.
+
+==============================================================================
+R1  Outcomes per EPISODE (mean over training seeds)
+==============================================================================
+              episodes  success  collision  timeout  infeasible_rate  any_infeasible
+label                                                                               
+sq L1 r=0.50       360    0.653      0.342    0.006            0.149           0.761
+sq L1 r=1.20       360    0.739      0.250    0.011            0.113           0.681
+sq O1 r=0.50       360    0.875      0.069    0.056            0.022           0.272
+sq O1 r=1.20       360    0.961      0.022    0.017            0.009           0.128
+
+    per training seed:
+                         success  infeasible_rate
+label        train_seed                          
+sq L1 r=0.50 0             0.658            0.146
+             1             0.642            0.156
+             2             0.658            0.145
+sq L1 r=1.20 0             0.792            0.071
+             1             0.733            0.120
+             2             0.692            0.148
+sq O1 r=0.50 0             0.900            0.028
+             1             0.933            0.012
+             2             0.792            0.026
+sq O1 r=1.20 0             0.942            0.015
+             1             0.967            0.009
+             2             0.975            0.005
+
+==============================================================================
+R2  What do infeasible states look like?  (step-pooled, all policies)
+==============================================================================
+            n_active  n_within_1m  min_surface  closing_speed  normal_spread  feas_margin  dist_centre  n_steps
+infeasible                                                                                                     
+False           0.48        0.463        1.627          0.093          6.095          inf        4.078    76305
+True            2.14        1.448        0.653          0.607         99.886       -0.198        2.665     3782
+
+    share of >= 2-constraint steps with constraints pushing from opposing sides (> 90 deg): feasible 0.234, infeasible 0.813
+    sanity -- feas_margin < 0 coincides with infeasible on 1.0000 of steps (must be 1.0000)
+
+==============================================================================
+R3  How often does each policy visit such states?  (step-pooled)
+==============================================================================
+              steps  infeasible_rate  frac_active_ge1  mean_min_surface  mean_feas_margin  mean_resid
+label                                                                                                
+sq L1 r=0.50  16605           0.1044           0.5567            1.2721            0.8738      0.4799
+sq L1 r=1.20  18892           0.0759           0.5193            1.3525            1.0416      1.2239
+sq O1 r=0.50  22212           0.0202           0.3004            1.7047            1.5128      0.4626
+sq O1 r=1.20  22378           0.0075           0.2426            1.8787            1.7471      1.2656
+    frac_active_ge1 = share of steps on which even standing still breaks a barrier.
+    (infeasible_rate here is step-pooled; R1 reports the per-episode mean.)
+
+==============================================================================
+R4  Infeasible rate by clearance band (matched-state comparison)
+==============================================================================
+label      sq L1 r=0.50  sq L1 r=1.20  sq O1 r=0.50  sq O1 r=1.20
+clear_bin                                                        
+0-0.15           0.3178        0.2666        0.3265        0.2239
+0.15-0.30        0.1530        0.1277        0.1548        0.1192
+0.30-0.50        0.1258        0.1039        0.0824        0.0423
+0.50-0.80        0.1162        0.0900        0.0319        0.0130
+>0.80            0.0704        0.0465        0.0059        0.0019
+
+==============================================================================
+R5  Share of each gap explained by successively richer state descriptions
+==============================================================================
+          lo           hi description  rate_lo  rate_hi  lo_on_hi_mix  share_explained
+sq L1 r=0.50 sq L1 r=1.20   clearance   0.1044   0.0759        0.1011           0.1165
+sq L1 r=0.50 sq L1 r=1.20    + active   0.1044   0.0759        0.0897           0.5150
+sq L1 r=0.50 sq L1 r=1.20    + spread   0.1044   0.0759        0.0824           0.7721
+sq L1 r=0.50 sq L1 r=1.20   + closing   0.1044   0.0759        0.0822           0.7774
+sq O1 r=0.50 sq O1 r=1.20   clearance   0.0202   0.0075        0.0150           0.4059
+sq O1 r=0.50 sq O1 r=1.20    + active   0.0202   0.0075        0.0148           0.4208
+sq O1 r=0.50 sq O1 r=1.20    + spread   0.0202   0.0075        0.0113           0.6946
+sq O1 r=0.50 sq O1 r=1.20   + closing   0.0202   0.0075        0.0116           0.6779
+sq L1 r=0.50 sq O1 r=0.50   clearance   0.1044   0.0202        0.0831           0.2528
+sq L1 r=0.50 sq O1 r=0.50    + active   0.1044   0.0202        0.0375           0.7947
+sq L1 r=0.50 sq O1 r=0.50    + spread   0.1044   0.0202        0.0290           0.8954
+sq L1 r=0.50 sq O1 r=0.50   + closing   0.1044   0.0202        0.0284           0.9018
+
+    A description-completeness measure, NOT a test between hypotheses: feasibility is
+    state-only, so the share should rise toward 1 as the description gets richer.
+
+==============================================================================
+R6  Can the policy yield?  Speed toward the goal (m/s), steps > 1 m from the goal
+==============================================================================
+              proposal_floor  fwd_in_min  fwd_in_mean  frac_prop_below_0p2  frac_at_floor  fwd_safe_mean
+label                                                                                                   
+sq L1 r=0.50           0.700       0.700        1.501                0.000          0.012          0.579
+sq L1 r=1.20           0.000      -0.000        1.884                0.012          0.007          0.561
+sq O1 r=0.50           0.381      -1.645        0.848                0.215          0.049          0.530
+sq O1 r=1.20          -0.356      -2.132        1.385                0.143          0.006          0.558
+    proposal_floor = slowest forward speed the policy can propose (median over steps).
+
+==============================================================================
+R7  Intervention by cause (share of steps)
+==============================================================================
+interv_kind   barrier   none  slack  speed_only
+label                                          
+sq L1 r=0.50    0.601  0.018  0.104       0.277
+sq L1 r=1.20    0.671  0.022  0.076       0.231
+sq O1 r=0.50    0.447  0.156  0.020       0.377
+sq O1 r=1.20    0.560  0.027  0.007       0.405
+
+==============================================================================
+R8  Counterfactual authority: could a policy with bound b propose a safe command here?
+==============================================================================
+    rows = which policy visited the states; columns = the bound b being asked about
+              r0.00  r0.10  r0.25  r0.50  r0.75  r1.00  r1.20  brake  swerve
+label                                                                       
+sq L1 r=0.50  0.336  0.371  0.422  0.494  0.579  0.681  0.756  0.631   0.549
+sq L1 r=1.20  0.348  0.386  0.435  0.518  0.602  0.705  0.780  0.660   0.575
+sq O1 r=0.50  0.591  0.667  0.776  0.903  0.958  0.975  0.979  0.967   0.930
+sq O1 r=1.20  0.668  0.734  0.827  0.928  0.974  0.989  0.992  0.985   0.945
+
+==============================================================================
+R9  Run-up to the first infeasible step (mean over episodes, t-8 .. t)
+==============================================================================
+    sq L1 r=0.50  (213 episodes)
+                t-8   t-7   t-6   t-5    t-4    t-3    t-2    t-1      t
+min_surface    2.75  2.53  2.32  2.10   1.88   1.67   1.47   1.28   1.09
+n_active       0.32  0.34  0.40  0.47   0.57   0.70   0.95   1.36   1.77
+feas_margin    1.48  1.09  0.87  0.67   0.51   0.36   0.21   0.07  -0.06
+normal_spread  5.38  5.38  8.69  8.32  12.79  14.59  15.51  34.82  81.84
+fwd_in         1.52  1.56  1.55  1.55   1.55   1.54   1.52   1.52   1.49
+fwd_safe       0.96  0.97  0.95  0.92   0.86   0.75   0.56   0.23  -0.12
+    sq L1 r=1.20  (199 episodes)
+                t-8   t-7   t-6   t-5   t-4    t-3    t-2    t-1      t
+min_surface    2.57  2.40  2.20  1.99  1.78   1.57   1.39   1.21   1.04
+n_active       0.34  0.36  0.40  0.48  0.56   0.71   0.96   1.32   1.73
+feas_margin    1.45  1.10  0.90  0.71  0.56   0.40   0.25   0.09  -0.06
+normal_spread  6.13  6.76  7.05  7.54  9.00  11.57  13.22  27.69  72.69
+fwd_in         1.83  1.97  1.97  1.99  1.95   1.96   1.96   1.94   1.78
+fwd_safe       0.83  0.84  0.85  0.85  0.80   0.74   0.58   0.25  -0.10
+    sq O1 r=0.50  (96 episodes)
+                t-8   t-7   t-6    t-5    t-4    t-3    t-2    t-1      t
+min_surface    1.65  1.54  1.43   1.31   1.21   1.10   0.98   0.86   0.73
+n_active       0.66  0.67  0.72   0.84   0.91   1.07   1.21   1.34   1.55
+feas_margin    1.01  0.87  0.74   0.62   0.50   0.38   0.26   0.11  -0.06
+normal_spread  4.88  6.10  8.95  12.82  14.55  18.08  23.43  26.44  55.64
+fwd_in         1.01  1.01  1.00   0.97   0.96   0.92   0.82   0.65   0.39
+fwd_safe       0.68  0.66  0.62   0.58   0.51   0.40   0.25   0.03  -0.22
+    sq O1 r=1.20  (44 episodes)
+                 t-8    t-7    t-6    t-5    t-4    t-3    t-2    t-1      t
+min_surface     1.73   1.64   1.53   1.38   1.21   1.06   0.92   0.79   0.66
+n_active        0.77   0.89   0.98   1.05   1.11   1.27   1.34   1.45   1.64
+feas_margin     1.11   0.92   0.79   0.63   0.50   0.37   0.24   0.11  -0.06
+normal_spread  13.99  16.70  18.23  23.93  24.74  26.00  25.90  32.39  60.91
+fwd_in          1.32   1.40   1.50   1.47   1.46   1.43   1.34   1.17   0.54
+fwd_safe        0.53   0.52   0.50   0.43   0.36   0.30   0.14  -0.12  -0.46
+
+==============================================================================
+R10 Infeasibility and collision (per episode)
+==============================================================================
+                             episodes  success  collision
+label        any_infeasible                              
+sq L1 r=0.50 False                 86    0.942      0.058
+             True                 274    0.562      0.431
+sq L1 r=1.20 False                115    0.974      0.017
+             True                 245    0.629      0.359
+sq O1 r=0.50 False                262    0.969      0.004
+             True                  98    0.622      0.245
+sq O1 r=1.20 False                314    0.990      0.003
+             True                  46    0.761      0.152
+
+              collisions  share_with_infeasible_in_last_1s
+label                                                     
+sq L1 r=0.50         123                             0.943
+sq L1 r=1.20          90                             0.956
+sq O1 r=0.50          25                             0.840
+sq O1 r=1.20           8                             0.875
+    Correlational: it shows collisions happen where the guarantee has already lapsed.
+
+==============================================================================
+R11 Fair reachable-safe overlap: every (nominal, bound) scored on the SAME states
+==============================================================================
+nominal  bound  overlap_pooled  overlap_min_pool  overlap_max_pool  success
+   goal  r0.00           0.399             0.336             0.480    0.642
+   goal  r0.10           0.444             0.371             0.532      NaN
+   goal  r0.25           0.508             0.422             0.608      NaN
+   goal  r0.50           0.604             0.494             0.720    0.653
+   goal  r0.75           0.694             0.579             0.809      NaN
+   goal  r1.00           0.786             0.681             0.889      NaN
+   goal  r1.20           0.846             0.756             0.934    0.739
+   goal  brake           0.748             0.631             0.863      NaN
+   goal swerve           0.664             0.549             0.779      NaN
+   orca  r0.00           0.521             0.393             0.668    0.667
+   orca  r0.10           0.606             0.488             0.734      NaN
+   orca  r0.25           0.725             0.622             0.827      NaN
+   orca  r0.50           0.860             0.778             0.928    0.875
+   orca  r0.75           0.920             0.857             0.974      NaN
+   orca  r1.00           0.940             0.884             0.989      NaN
+   orca  r1.20           0.946             0.891             0.992    0.961
+   orca  brake           0.933             0.872             0.985      NaN
+   orca swerve           0.885             0.811             0.945      NaN
+    overlap_pooled = share of pooled states in which a policy with this bound, around this
+    nominal, could propose a command the filter passes unchanged. min/max_pool = the same
+    on each single policy's states (robustness to the choice of pool).
+
+    across the 6 trained/evaluated configurations: Pearson r = 0.876 (p = 0.022), Spearman rho = 0.943 (p = 0.0048)
+    Spearman rho recomputed on each single policy's states: sq L1 r=0.50: 0.94, sq L1 r=1.20: 0.94, sq O1 r=0.50: 0.89, sq O1 r=1.20: 0.89
+
+==============================================================================
+R12 Required bound on visited states (v7.1)
+==============================================================================
+    required bound = smallest symmetric bound r whose proposal box around the nominal
+    contains a command the filter passes unchanged; inf = no safe command exists.
+       label around  n_states  share_no_safe  share_zero   q50   q75   q90
+sq L1 r=0.50    own     16605          0.104       0.336 0.348 0.980 1.434
+sq L1 r=1.20    own     18892          0.076       0.348 0.332 0.977 1.434
+sq O1 r=0.50    own     22212          0.020       0.591 0.000 0.194 0.449
+sq O1 r=1.20    own     22378          0.007       0.668 0.000 0.119 0.398
+    sanity -- (required bound <= 0.5) agrees with the r0.50 box check on 1.0000 of steps (must be 1.0000)

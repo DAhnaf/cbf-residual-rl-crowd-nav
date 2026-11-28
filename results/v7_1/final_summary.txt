@@ -1,0 +1,47 @@
+A. Does residual RL improve over the nominal controller? L1 success=0.214  vs  L1_RL success=0.315 (paired Holm-Bonferroni p=0.0000 vs L1)
+
+B. Does the CBF improve safety? L1 safety_violation_rate=0.053 vs L1_CBF=0.026; L1_RL=0.044 vs L1_RL_CBF=0.011
+
+C. What performance is lost/gained by adding the CBF? nav_time_succ: L1_RL=7.080 vs L1_RL_CBF=11.924; success: L1_RL=0.315 vs L1_RL_CBF=0.745
+
+D. Does residual RL + CBF provide a useful safety-efficiency trade-off? See fig12_pareto.png -- reported as non-dominance among methods, not an overall ranking.
+
+E. How do the methods behave as crowd difficulty increases? See fig11_success_vs_difficulty.png and table4_performance_by_difficulty.csv for the full per-difficulty breakdown.
+
+F. How frequently does the CBF intervene, and why? L1_CBF: 0.516 of steps = safety correction 0.516 + speed trim 0.000; L1_RL_CBF: 0.745 of steps = safety correction 0.516 + speed trim 0.229; L2_CBF: 0.889 of steps = safety correction 0.287 + speed trim 0.603. Only safety corrections are the filter protecting the robot; a speed trim is a proposal that was merely faster than v_max.
+
+G. How much does the CBF modify the command? L1_CBF: mean |u_safe-u_input|=0.798 (safety corrections only: 0.798); L1_RL_CBF: mean |u_safe-u_input|=0.555 (safety corrections only: 0.608); L2_CBF: mean |u_safe-u_input|=0.258 (safety corrections only: 0.377)
+
+H. Computational cost of the CBF: mean 0.818 ms per QP solve (p95=4.549 ms) -- see table5_computational_performance.csv.
+
+I. Does the full architecture maintain acceptable efficiency while improving safety? L1_RL_CBF success=0.745, safety_violation_rate=0.011, path_length_ratio_succ=1.354 -- compare against row I's reference values above.
+
+J. Architecture x filter (success rate). end-to-end: L2=0.948 -> L2_CBF=0.998; residual: L1_RL=0.315 -> L1_RL_CBF=0.745. A filter effect that appears only in the residual row indicates the filter is compensating for limited residual authority rather than adding safety per se.
+
+K. Residual authority (hard difficulty): rlim=0.50 -> success=0.478, slack=0.110, safety interventions=0.656, speed trims=0.098, |residual|=0.506; rlim=0.75 -> success=0.892, slack=0.019, safety interventions=0.516, speed trims=0.241, |residual|=0.897; rlim=1.00 -> success=0.906, slack=0.015, safety interventions=0.528, speed trims=0.318, |residual|=1.140; rlim=1.20 -> success=0.989, slack=0.001, safety interventions=0.456, speed trims=0.453, |residual|=1.369. Read the safety-intervention column, not the total: the total rises with the bound only because larger proposals are more often trimmed to v_max. See table8_residual_limit_sweep.csv.
+
+L. Out-of-distribution retention (worst OOD condition per method): L1_RL_CBF: retains 0.40 of in-distribution success, peak CBF slack rate 0.104. Slack rate is the fraction of steps on which the filter's hard constraint set was empty, i.e. on which the safety guarantee did not apply. See table7_ood_generalization.csv.
+
+M. Study 2A -- braking vs steering authority (hard): brake (large braking, small steering): success=0.792, slack=0.031; r=0.50 (small braking, small steering): success=0.478, slack=0.110; r=1.20 (large braking, large steering): success=0.989, slack=0.001; swerve (small braking, large steering): success=0.886, slack=0.025. If large braking alone recovers most of the r=0.50 -> r=1.20 gap and large steering alone does not, the bound matters because it removes the ability to slow down. See table9, fig17.
+
+N. Study 2B -- crowd-blind vs ORCA nominal (hard): L1+CBF: success=0.208, slack=0.218; L1+RL+CBF r=0.50: success=0.478, slack=0.110; L1+RL+CBF r=1.20: success=0.989, slack=0.001; O1 (ORCA): success=0.100, slack=0.000; O1+CBF: success=0.475, slack=0.094; O1+RL+CBF r=0.10: success=0.778, slack=0.033; O1+RL+CBF r=0.25: success=0.853, slack=0.014; O1+RL+CBF r=0.50: success=0.958, slack=0.004; O1+RL+CBF r=1.20: success=0.950, slack=0.004. Compare O1+RL+CBF r=0.50 with r=1.20: a remaining gap means the tight-bound failure is not only an artefact of a crowd-blind nominal. See table10, fig18.
+
+O. State analysis (hard): infeasible-step rate and share of each gap explained by clearance x active constraints x constraint spread -- L1 r=0.50 0.069 vs L1 r=1.20 0.001 (93% explained); L1 r=0.50 0.069 vs L1 r=0.75 0.010 (88% explained); L1 r=0.50 0.069 vs L1 brake 0.021 (94% explained); L1 r=0.50 0.069 vs L1 swerve 0.011 (91% explained); O1 r=0.10 0.032 vs O1 r=1.20 0.003 (79% explained); O1 r=0.25 0.015 vs O1 r=1.20 0.003 (66% explained); O1 r=0.50 0.004 vs O1 r=1.20 0.003 (gap too small to decompose). Share of visited states in which the policy's own bound admits a command the filter passes unchanged: L1 r=0.50: 0.526; L1 r=1.20: 0.977; L1 brake: 0.825; L1 swerve: 0.812. See state_analysis_report.txt and fig19.
+
+P. Required residual bound (hard): goal nominal: r=0.00 -> 0.208, r=0.50 -> 0.478, r=0.75 -> 0.892, r=1.00 -> 0.906, r=1.20 -> 0.989; orca nominal: r=0.00 -> 0.475, r=0.10 -> 0.778, r=0.25 -> 0.853, r=0.50 -> 0.958, r=1.20 -> 0.950 (r=0 = nominal + CBF). A crowd-aware nominal needing a much smaller bound than the goal nominal is the evidence that the bound must be chosen together with the nominal. Paired CIs vs r=1.20: table13b; fig21.
+
+Q. Crowd-size sweep (4-20 pedestrians, hard speeds): pedestrians at which success first drops below 0.9 -- L1+CBF: <=4 (already below at 4); O1+CBF: <=4 (already below at 4); L2: <=4 (already below at 4); L2+CBF: >20; L1+RL+CBF r=0.50: <=4 (already below at 4); L1+RL+CBF r=0.75: 7.4; L1+RL+CBF r=1.00: 8.6; L1+RL+CBF r=1.20: >20; L1 brake: <=4 (already below at 4); L1 swerve: 7.1; O1+RL+CBF r=0.10: <=4 (already below at 4); O1+RL+CBF r=0.25: 4.5; O1+RL+CBF r=0.50: 18.4; O1+RL+CBF r=1.20: >20. Above 8 pedestrians the policy still observes only the nearest 8. table11, fig22.
+
+R. Scenario transfer (trained in circle crossing, 8 pedestrians): circle: L1+RL+CBF r=0.50 0.478, L1+RL+CBF r=1.20 0.989, O1+RL+CBF r=0.50 0.958; random_goals: L1+RL+CBF r=0.50 0.756, L1+RL+CBF r=1.20 0.947, O1+RL+CBF r=0.50 0.897; square_crossing: L1+RL+CBF r=0.50 0.728, L1+RL+CBF r=1.20 0.925, O1+RL+CBF r=0.50 0.833. The tight-bound failure is general if goal r=0.50 stays far below r=1.20 and ORCA r=0.50 in the transfer scenarios too. table12, fig23.
+
+S. Fair reachable-safe overlap (every nominal-bound configuration scored on the same pooled states) vs success across configurations: Pearson r = 0.926, Spearman rho = 0.909. See state_analysis_fair_overlap.csv and R11.
+
+T. Study 3B -- trained in square crossing, evaluated there (success easy/medium/hard): L1+CBF: 0.992/0.867/0.642; L1+RL+CBF r=0.50: 0.989/0.925/0.728; L1+RL+CBF r=0.50 (sq): 0.997/0.889/0.653; L1+RL+CBF r=1.20: 1.000/0.983/0.925; L1+RL+CBF r=1.20 (sq): 0.994/0.928/0.739; O1+CBF: 1.000/0.950/0.667; O1+RL+CBF r=0.50: 0.997/0.978/0.833; O1+RL+CBF r=0.50 (sq): 1.000/0.989/0.875; O1+RL+CBF r=1.20: 1.000/1.000/0.944; O1+RL+CBF r=1.20 (sq): 0.997/0.958/0.961. Hard, paired (95% CI): L1+RL+CBF r=0.50 (sq) - L1+RL+CBF r=1.20 (sq) -0.086 [-0.149, -0.023]; O1+RL+CBF r=0.50 (sq) - O1+RL+CBF r=1.20 (sq) -0.086 [-0.123, -0.049]; L1+CBF - L1+RL+CBF r=1.20 (sq) -0.097 [-0.175, -0.019]; O1+CBF - O1+RL+CBF r=1.20 (sq) -0.294 [-0.376, -0.213]; O1+RL+CBF r=0.50 (sq) - L1+RL+CBF r=0.50 (sq) +0.222 [+0.146, +0.299]; L1+RL+CBF r=0.50 (sq) - L1+RL+CBF r=0.50 -0.075 [-0.149, -0.001]; L1+RL+CBF r=1.20 (sq) - L1+RL+CBF r=1.20 -0.186 [-0.247, -0.125]; O1+RL+CBF r=0.50 (sq) - O1+RL+CBF r=0.50 +0.042 [-0.008, +0.091]; O1+RL+CBF r=1.20 (sq) - O1+RL+CBF r=1.20 +0.017 [-0.011, +0.045]. If ORCA r=0.50 (sq) is within ~0.05 of ORCA r=1.20 (sq) while goal r=0.50 (sq) falls short, the nominal-dependent required bound holds beyond circle crossing. table14, fig24.
+
+U. Required bound predicted from nominal + CBF rollouts, no training (0.75-quantile over states with a safe command): calibration (v7): 4/6 inside the empirical interval (goal/circle/easy 0.46 vs (0, 0.5], goal/circle/hard 0.79 vs (1, 1.2], goal/circle/medium 0.74 vs (0.5, 0.75], orca/circle/easy 0.15 vs (0, 0.1], orca/circle/hard 0.26 vs (0.25, 0.5], orca/circle/medium 0.20 vs (0.1, 0.25]); held-out test: 3/6 inside the empirical interval (goal/square/easy 0.33 vs (0, 0], goal/square/hard 0.95 vs (0.5, 1.2], goal/square/medium 0.83 vs (0.5, 1.2], orca/square/easy 0.17 vs (0, 0], orca/square/hard 0.31 vs (0.5, 1.2], orca/square/medium 0.22 vs (0, 0.5]). table15, fig25.
+
+V. Early training, success on easy scenarios in the first bin of training: L2 (end-to-end) 0.04 (0.9 by 200,000 steps); L2+CBF (end-to-end) 0.10 (0.9 by 50,000 steps); L1+RL+CBF r=0.50 0.85; L1+RL+CBF r=1.20 0.90 (0.9 by 150,000 steps); O1+RL+CBF r=0.10 0.97 (0.9 by 25,000 steps); O1+RL+CBF r=0.50 0.92 (0.9 by 25,000 steps); O1+RL+CBF r=1.20 0.93 (0.9 by 25,000 steps); L1+CBF (no learning) 0.85; O1+CBF (no learning) 0.97. Residual designs start from the nominal's competence. table16, fig26.
+
+W. State analysis, Study 3B policies in square crossing (hard): sq L1 r=0.50: success 0.653, infeasible-step rate 0.149; sq L1 r=1.20: success 0.739, infeasible-step rate 0.113; sq O1 r=0.50: success 0.875, infeasible-step rate 0.022; sq O1 r=1.20: success 0.961, infeasible-step rate 0.009. See state_analysis_square_report.txt.
+
+X. Reused unchanged from the previous session after exact spot checks: density_per_episode, transfer_per_episode, ood_per_episode.

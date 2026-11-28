@@ -1,0 +1,553 @@
+{
+  "global_seed": 0,
+  "training_seeds": [
+    0,
+    1,
+    2
+  ],
+  "test_seeds": {
+    "base": 10000000,
+    "n": 120,
+    "range": [
+      10000000,
+      10000119
+    ]
+  },
+  "modes_trained": [
+    "L2",
+    "L1_RL",
+    "L1_RL_CBF",
+    "L2_CBF"
+  ],
+  "modes_available": [
+    "L1",
+    "L1_CBF",
+    "L2",
+    "L1_RL",
+    "L1_RL_CBF",
+    "L2_CBF"
+  ],
+  "sweep": {
+    "residual_limit_baseline": 0.5,
+    "residual_limit_values": [
+      0.75,
+      1.0,
+      1.2
+    ],
+    "sweep_run_ids": [
+      "L1_RL_CBF__rlim0p75__seed0",
+      "L1_RL_CBF__rlim0p75__seed1",
+      "L1_RL_CBF__rlim0p75__seed2",
+      "L1_RL_CBF__rlim1p00__seed0",
+      "L1_RL_CBF__rlim1p00__seed1",
+      "L1_RL_CBF__rlim1p00__seed2",
+      "L1_RL_CBF__rlim1p20__seed0",
+      "L1_RL_CBF__rlim1p20__seed1",
+      "L1_RL_CBF__rlim1p20__seed2"
+    ]
+  },
+  "study_2a": {
+    "variants_r_back_r_fwd_r_lat": {
+      "auth_brake": [
+        1.2,
+        0.5,
+        0.5
+      ],
+      "auth_swerve": [
+        0.5,
+        0.5,
+        1.2
+      ]
+    },
+    "run_ids": [
+      "L1_RL_CBF__auth_brake__seed0",
+      "L1_RL_CBF__auth_brake__seed1",
+      "L1_RL_CBF__auth_brake__seed2",
+      "L1_RL_CBF__auth_swerve__seed0",
+      "L1_RL_CBF__auth_swerve__seed1",
+      "L1_RL_CBF__auth_swerve__seed2"
+    ]
+  },
+  "study_2b": {
+    "residual_limits": [
+      0.1,
+      0.25,
+      0.5,
+      1.2
+    ],
+    "orca_nominal": {
+      "v_max": "1.2",
+      "slow_radius": "0.6",
+      "goal_tolerance": "0.3",
+      "min_speed_frac": "0.05",
+      "kind": "orca",
+      "orca_responsibility": "0.5",
+      "orca_time_horizon": "5.0",
+      "orca_neighbour_dist": "10.0",
+      "orca_max_neighbours": "10",
+      "time_step": "0.25"
+    },
+    "run_ids": [
+      "O1_RL_CBF__rlim0p10__seed0",
+      "O1_RL_CBF__rlim0p10__seed1",
+      "O1_RL_CBF__rlim0p10__seed2",
+      "O1_RL_CBF__rlim0p25__seed0",
+      "O1_RL_CBF__rlim0p25__seed1",
+      "O1_RL_CBF__rlim0p25__seed2",
+      "O1_RL_CBF__rlim1p20__seed0",
+      "O1_RL_CBF__rlim1p20__seed1",
+      "O1_RL_CBF__rlim1p20__seed2",
+      "O1_RL_CBF__seed0",
+      "O1_RL_CBF__seed1",
+      "O1_RL_CBF__seed2"
+    ]
+  },
+  "study_3b": {
+    "scenario": "square_crossing",
+    "modes": [
+      "L1_RL_CBF",
+      "O1_RL_CBF"
+    ],
+    "residual_limits": [
+      0.5,
+      1.2
+    ],
+    "run_ids": [
+      "L1_RL_CBF__sq__seed0",
+      "L1_RL_CBF__sq__seed1",
+      "L1_RL_CBF__sq__seed2",
+      "L1_RL_CBF__sq_rlim1p20__seed0",
+      "L1_RL_CBF__sq_rlim1p20__seed1",
+      "L1_RL_CBF__sq_rlim1p20__seed2",
+      "O1_RL_CBF__sq__seed0",
+      "O1_RL_CBF__sq__seed1",
+      "O1_RL_CBF__sq__seed2",
+      "O1_RL_CBF__sq_rlim1p20__seed0",
+      "O1_RL_CBF__sq_rlim1p20__seed1",
+      "O1_RL_CBF__sq_rlim1p20__seed2"
+    ]
+  },
+  "required_bound_prediction": {
+    "quantile": 0.75,
+    "quantile_fixed_on": "v7 circle-crossing results",
+    "layouts": [
+      "circle",
+      "square_crossing"
+    ],
+    "scenarios_per_setting": 120
+  },
+  "reused_evaluations_from_previous_session": [
+    "density_per_episode",
+    "transfer_per_episode",
+    "ood_per_episode"
+  ],
+  "state_analysis_square": {
+    "specs": [
+      [
+        "sq L1 r=0.50",
+        "L1_RL_CBF",
+        "sq"
+      ],
+      [
+        "sq L1 r=1.20",
+        "L1_RL_CBF",
+        "sq_rlim1p20"
+      ],
+      [
+        "sq O1 r=0.50",
+        "O1_RL_CBF",
+        "sq"
+      ],
+      [
+        "sq O1 r=1.20",
+        "O1_RL_CBF",
+        "sq_rlim1p20"
+      ]
+    ]
+  },
+  "state_analysis": {
+    "difficulty": "hard",
+    "specs": [
+      [
+        "L1 r=0.50",
+        "L1_RL_CBF",
+        ""
+      ],
+      [
+        "L1 r=0.75",
+        "L1_RL_CBF",
+        "rlim0p75"
+      ],
+      [
+        "L1 r=1.20",
+        "L1_RL_CBF",
+        "rlim1p20"
+      ],
+      [
+        "L1 brake",
+        "L1_RL_CBF",
+        "auth_brake"
+      ],
+      [
+        "L1 swerve",
+        "L1_RL_CBF",
+        "auth_swerve"
+      ],
+      [
+        "O1 r=0.10",
+        "O1_RL_CBF",
+        "rlim0p10"
+      ],
+      [
+        "O1 r=0.25",
+        "O1_RL_CBF",
+        "rlim0p25"
+      ],
+      [
+        "O1 r=0.50",
+        "O1_RL_CBF",
+        ""
+      ],
+      [
+        "O1 r=1.20",
+        "O1_RL_CBF",
+        "rlim1p20"
+      ]
+    ],
+    "scenarios_per_policy_seed": 120
+  },
+  "reused_from_previous_session": [
+    "L1_RL_CBF__auth_brake__seed0",
+    "L1_RL_CBF__auth_brake__seed1",
+    "L1_RL_CBF__auth_brake__seed2",
+    "L1_RL_CBF__auth_swerve__seed0",
+    "L1_RL_CBF__auth_swerve__seed1",
+    "L1_RL_CBF__auth_swerve__seed2",
+    "L1_RL_CBF__rlim0p75__seed0",
+    "L1_RL_CBF__rlim0p75__seed1",
+    "L1_RL_CBF__rlim0p75__seed2",
+    "L1_RL_CBF__rlim1p00__seed0",
+    "L1_RL_CBF__rlim1p00__seed1",
+    "L1_RL_CBF__rlim1p00__seed2",
+    "L1_RL_CBF__rlim1p20__seed0",
+    "L1_RL_CBF__rlim1p20__seed1",
+    "L1_RL_CBF__rlim1p20__seed2",
+    "L1_RL_CBF__seed0",
+    "L1_RL_CBF__seed1",
+    "L1_RL_CBF__seed2",
+    "L1_RL__seed0",
+    "L1_RL__seed1",
+    "L1_RL__seed2",
+    "L2_CBF__seed0",
+    "L2_CBF__seed1",
+    "L2_CBF__seed2",
+    "L2__seed0",
+    "L2__seed1",
+    "L2__seed2",
+    "O1_RL_CBF__rlim0p10__seed0",
+    "O1_RL_CBF__rlim0p10__seed1",
+    "O1_RL_CBF__rlim0p10__seed2",
+    "O1_RL_CBF__rlim0p25__seed0",
+    "O1_RL_CBF__rlim0p25__seed1",
+    "O1_RL_CBF__rlim0p25__seed2",
+    "O1_RL_CBF__rlim1p20__seed0",
+    "O1_RL_CBF__rlim1p20__seed1",
+    "O1_RL_CBF__rlim1p20__seed2",
+    "O1_RL_CBF__seed0",
+    "O1_RL_CBF__seed1",
+    "O1_RL_CBF__seed2"
+  ],
+  "required_bound": {
+    "goal_sweep_limits": [
+      0.75,
+      1.0,
+      1.2
+    ],
+    "orca_limits": [
+      0.1,
+      0.25,
+      0.5,
+      1.2
+    ]
+  },
+  "density_sweep": {
+    "n_humans": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "arms": [
+      [
+        "L1+CBF",
+        "L1_CBF",
+        ""
+      ],
+      [
+        "O1+CBF",
+        "O1_CBF",
+        ""
+      ],
+      [
+        "L2",
+        "L2",
+        ""
+      ],
+      [
+        "L2+CBF",
+        "L2_CBF",
+        ""
+      ],
+      [
+        "L1+RL+CBF r=0.50",
+        "L1_RL_CBF",
+        ""
+      ],
+      [
+        "L1+RL+CBF r=0.75",
+        "L1_RL_CBF",
+        "rlim0p75"
+      ],
+      [
+        "L1+RL+CBF r=1.00",
+        "L1_RL_CBF",
+        "rlim1p00"
+      ],
+      [
+        "L1+RL+CBF r=1.20",
+        "L1_RL_CBF",
+        "rlim1p20"
+      ],
+      [
+        "L1 brake",
+        "L1_RL_CBF",
+        "auth_brake"
+      ],
+      [
+        "L1 swerve",
+        "L1_RL_CBF",
+        "auth_swerve"
+      ],
+      [
+        "O1+RL+CBF r=0.10",
+        "O1_RL_CBF",
+        "rlim0p10"
+      ],
+      [
+        "O1+RL+CBF r=0.25",
+        "O1_RL_CBF",
+        "rlim0p25"
+      ],
+      [
+        "O1+RL+CBF r=0.50",
+        "O1_RL_CBF",
+        ""
+      ],
+      [
+        "O1+RL+CBF r=1.20",
+        "O1_RL_CBF",
+        "rlim1p20"
+      ]
+    ],
+    "scenarios_per_point": 120
+  },
+  "scenario_transfer": {
+    "scenarios": [
+      "circle",
+      "square_crossing",
+      "random_goals"
+    ],
+    "n_humans": 8
+  },
+  "spawner": {
+    "max_spawn_redraws": 200,
+    "note": "invalid layouts are redrawn; <= 8 pedestrians reproduce v6 exactly"
+  },
+  "ood_conditions": {
+    "train (8 ped, 1.0-1.6)": {
+      "n_humans": "8",
+      "human_v_pref_range": "(1.0, 1.6)"
+    },
+    "OOD 12 ped": {
+      "n_humans": "12",
+      "human_v_pref_range": "(1.0, 1.6)"
+    },
+    "OOD 16 ped": {
+      "n_humans": "16",
+      "human_v_pref_range": "(1.0, 1.6)"
+    },
+    "OOD 20 ped": {
+      "n_humans": "20",
+      "human_v_pref_range": "(1.0, 1.6)"
+    },
+    "OOD fast (1.6-2.2)": {
+      "n_humans": "8",
+      "human_v_pref_range": "(1.6, 2.2)"
+    },
+    "OOD 16 ped + fast": {
+      "n_humans": "16",
+      "human_v_pref_range": "(1.6, 2.2)"
+    }
+  },
+  "model_meta": {
+    "L2": {
+      "0": {
+        "path": "/kaggle/working/results/runs/L2__seed0/model.zip"
+      },
+      "1": {
+        "path": "/kaggle/working/results/runs/L2__seed1/model.zip"
+      },
+      "2": {
+        "path": "/kaggle/working/results/runs/L2__seed2/model.zip"
+      }
+    },
+    "L1_RL": {
+      "0": {
+        "path": "/kaggle/working/results/runs/L1_RL__seed0/model.zip"
+      },
+      "1": {
+        "path": "/kaggle/working/results/runs/L1_RL__seed1/model.zip"
+      },
+      "2": {
+        "path": "/kaggle/working/results/runs/L1_RL__seed2/model.zip"
+      }
+    },
+    "L1_RL_CBF": {
+      "0": {
+        "path": "/kaggle/working/results/runs/L1_RL_CBF__seed0/model.zip"
+      },
+      "1": {
+        "path": "/kaggle/working/results/runs/L1_RL_CBF__seed1/model.zip"
+      },
+      "2": {
+        "path": "/kaggle/working/results/runs/L1_RL_CBF__seed2/model.zip"
+      }
+    },
+    "L2_CBF": {
+      "0": {
+        "path": "/kaggle/working/results/runs/L2_CBF__seed0/model.zip"
+      },
+      "1": {
+        "path": "/kaggle/working/results/runs/L2_CBF__seed1/model.zip"
+      },
+      "2": {
+        "path": "/kaggle/working/results/runs/L2_CBF__seed2/model.zip"
+      }
+    }
+  },
+  "software_versions": {
+    "python": "3.12.13",
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "torch": "2.10.0+cpu",
+    "gymnasium": "1.2.0",
+    "stable_baselines3": "2.9.0",
+    "cvxpy": "1.6.7"
+  },
+  "runtime_benchmark": {
+    "env_step_fps_single": 1783.8010368176813,
+    "cbf_solve_ms_mean": 0.8176529407501221,
+    "cbf_solve_ms_p95": 4.548597335815427,
+    "rl_inference_ms": 0.46216630935668945,
+    "n_envs": 8,
+    "projected_hours": 1.1679179966449738,
+    "observed_projection_hours": 7.4,
+    "runs_pending": 12,
+    "budget_hours": 8.5,
+    "ppo_total_timesteps": 1500000
+  },
+  "env_config": {
+    "difficulty": "medium",
+    "n_humans": "5",
+    "circle_radius": "4.0",
+    "position_noise": "0.5",
+    "robot_radius": "0.3",
+    "human_radius_range": "(0.3, 0.4)",
+    "v_max": "1.2",
+    "human_v_pref_range": "(0.8, 1.2)",
+    "robot_visible": "False",
+    "scenario": "circle",
+    "max_spawn_redraws": "200",
+    "time_step": "0.25",
+    "time_limit": "25.0",
+    "orca_time_horizon": "5.0",
+    "orca_neighbour_dist": "10.0",
+    "human_goal_tolerance": "0.3",
+    "goal_tolerance": "0.3",
+    "w_goal": "1.0",
+    "w_progress": "0.15",
+    "w_space": "0.2",
+    "w_ttc": "0.02",
+    "w_smooth": "0.02",
+    "w_time": "0.0",
+    "r_comfort": "0.5",
+    "ttc_threshold": "3.0",
+    "ttc_epsilon": "0.2",
+    "r_collision": "-0.25",
+    "w_dwell": "0.01",
+    "gamma": "0.99",
+    "pos_scale": "6.0",
+    "vel_scale": "1.5",
+    "include_nominal_action": "True",
+    "max_humans": "8",
+    "deadlock_window_s": "4.0",
+    "deadlock_disp_thresh": "0.15",
+    "deadlock_speed_thresh": "0.08",
+    "safety_violation_margin": "0.0",
+    "record_trajectory": "False"
+  },
+  "cbf_config": {
+    "gamma": "1.0",
+    "safety_margin": "0.1",
+    "v_max": "1.2",
+    "solver": "auto",
+    "solver_tol": "1e-06",
+    "intervention_epsilon": "0.001",
+    "slack_enabled": "True",
+    "slack_penalty": "10000.0",
+    "neighbour_dist": "8.0",
+    "max_constraints": "0",
+    "backend": "fast",
+    "time_solves": "True"
+  },
+  "rl_config": {
+    "algorithm": "PPO",
+    "learning_rate": "0.0003",
+    "gamma": "0.99",
+    "gae_lambda": "0.95",
+    "clip_range": "0.2",
+    "batch_size": "512",
+    "n_steps_per_env": "512",
+    "n_epochs": "10",
+    "ent_coef": "0.005",
+    "vf_coef": "0.5",
+    "max_grad_norm": "0.5",
+    "net_arch": "(256, 256)",
+    "residual_limit": "0.5",
+    "cbf_intervention_penalty": "0.0",
+    "residual_magnitude_penalty": "0.0",
+    "l2_personal_space_penalty": "0.0",
+    "l2_ttc_penalty": "0.0",
+    "residual_limit_axes": "None",
+    "seed": "0"
+  },
+  "training_config": {
+    "total_runtime_budget_hours": "12.0",
+    "safety_margin_hours": "3.5",
+    "allocate_run_shares": "False",
+    "allow_timestep_reduction": "False",
+    "ppo_total_timesteps": "1500000",
+    "n_envs": "8",
+    "train_seeds": "(0, 1, 2)",
+    "train_difficulty": "('easy', 'medium', 'hard')",
+    "curriculum_stage_fractions": "(0.3, 0.3, 0.4)",
+    "curriculum_stage_weights": "((1.0,), (0.5, 0.5), (0.2, 0.3, 0.5))",
+    "checkpoint_every_steps": "100000",
+    "quick_test": "False"
+  }
+}
