@@ -1,0 +1,12 @@
+{
+  "env_step_fps_single": 1783.8010368176813,
+  "cbf_solve_ms_mean": 0.8176529407501221,
+  "cbf_solve_ms_p95": 4.548597335815427,
+  "rl_inference_ms": 0.46216630935668945,
+  "n_envs": 8,
+  "projected_hours": 1.1679179966449738,
+  "observed_projection_hours": 7.4,
+  "runs_pending": 12,
+  "budget_hours": 8.5,
+  "ppo_total_timesteps": 1500000
+}

@@ -1,0 +1,30 @@
+{
+  "L2": {
+    "seed": 0,
+    "path": "/kaggle/working/results/onnx/model_L2_seed0_raw_action.onnx",
+    "max_abs_error_vs_sb3": 4.3958425521850586e-07,
+    "parity_ok": true,
+    "exports": "u_final/v_max (pure RL)"
+  },
+  "L1_RL": {
+    "seed": 0,
+    "path": "/kaggle/working/results/onnx/model_L1_RL_seed0_raw_action.onnx",
+    "max_abs_error_vs_sb3": 4.76837158203125e-07,
+    "parity_ok": true,
+    "exports": "delta_u only, pre-scale by residual_limit -- CBF NOT included"
+  },
+  "L1_RL_CBF": {
+    "seed": 0,
+    "path": "/kaggle/working/results/onnx/model_L1_RL_CBF_seed0_raw_action.onnx",
+    "max_abs_error_vs_sb3": 5.364418029785156e-07,
+    "parity_ok": true,
+    "exports": "delta_u only, pre-scale by residual_limit -- CBF NOT included"
+  },
+  "L2_CBF": {
+    "seed": 0,
+    "path": "/kaggle/working/results/onnx/model_L2_CBF_seed0_raw_action.onnx",
+    "max_abs_error_vs_sb3": 3.5762786865234375e-07,
+    "parity_ok": true,
+    "exports": "delta_u only, pre-scale by residual_limit -- CBF NOT included"
+  }
+}
