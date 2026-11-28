@@ -1,0 +1,28 @@
+# Versions used for the reported v7.1 results (Kaggle, Python 3.12.13, CPU).
+# Pinned where the notebook printed the version; minimum versions otherwise.
+
+numpy==2.0.2
+pandas==2.3.3
+scipy>=1.11
+gymnasium==1.2.0
+stable-baselines3==2.9.0
+torch==2.10.0            # CPU build is enough; see pytorch.org for a CUDA build
+tensorboard>=2.15
+
+# CBF-QP solvers (cvxpy preferred; qpsolvers + osqp is the fallback)
+cvxpy>=1.4
+qpsolvers>=4.0
+osqp>=0.6
+
+# Figures and tables
+matplotlib>=3.8
+
+# ONNX export of trained policies
+onnx>=1.15
+onnxruntime>=1.17
+
+# Tests
+pytest>=7.4
+
+# Optional: cross-validates the pure-Python ORCA against the reference implementation
+# python-rvo2

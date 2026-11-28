@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Residual RL with a CBF Safety Filter for Crowd Navigation"
+authors:
+  - family-names: Tazwar
+    given-names: Dewan Ahnaf
+    affiliation: "Daffodil International University"
+  - family-names: Biswas
+    given-names: Anik
+  - family-names: Sohan
+    given-names: Shohanur Rahman
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "Control Barrier Function Safety Filtering for Residual and End-to-End Reinforcement Learning in Crowd Navigation"
+  authors:
+    - family-names: Tazwar
+      given-names: Dewan Ahnaf
+    - family-names: Biswas
+      given-names: Anik
+    - family-names: Sohan
+      given-names: Shohanur Rahman
+  collection-title: "29th International Conference on Computer and Information Technology (ICCIT)"
+  conference:
+    name: "ICCIT 2026"
+    city: "Cox's Bazar"
+    country: BD
+  year: 2026
