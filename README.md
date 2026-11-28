@@ -75,7 +75,7 @@ nothing else changed.
 Python 3.12 was used for all reported results.
 
 ```bash
-git clone https://github.com/<your-username>/cbf-residual-rl-crowd-nav.git
+git clone https://github.com/DAhnaf/cbf-residual-rl-crowd-nav.git
 cd cbf-residual-rl-crowd-nav
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
