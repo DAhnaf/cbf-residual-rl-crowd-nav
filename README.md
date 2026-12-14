@@ -134,10 +134,7 @@ appears in IEEE Xplore.
 }
 ```
 
-## Related work from the same codebase
 
-A. Biswas, D. A. Tazwar, M. Wahiduzzaman, "An Ablation Study of Reward Shaping Components in Deep
-Reinforcement Learning for Socially Aware Robot Navigation," ICCIT 2026 (accepted, to appear).
 
 ## License
 
